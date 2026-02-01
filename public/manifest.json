@@ -1,0 +1,25 @@
+{
+  "name": "Reversi - 楽しいオセロアプリ",
+  "short_name": "Reversi",
+  "description": "石を置くと音が鳴る！楽しいオセロアプリ",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4c1d95",
+  "theme_color": "#4c1d95",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

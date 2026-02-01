@@ -1,65 +1,133 @@
-import Image from "next/image";
+'use client';
+
+import { useReversi } from '@/hooks/useReversi';
+import { Board } from '@/components/Board';
+import { ScoreBar } from '@/components/ScoreBar';
+import { useState, useEffect } from 'react';
 
 export default function Home() {
+  const {
+    gameState,
+    blackPercent,
+    whitePercent,
+    evaluationDetails,
+    placeStone,
+    undo,
+    reset,
+    canUndo,
+  } = useReversi();
+
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-purple-900 to-indigo-900 flex items-center justify-center">
+        <div className="text-4xl animate-bounce">🎮</div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen bg-gradient-to-b from-purple-900 via-indigo-900 to-purple-900">
+      <div className="flex flex-col items-center justify-between min-h-screen py-4 px-2 safe-area-top safe-area-bottom">
+        {/* Header */}
+        <header className="text-center py-2">
+          <h1 className="text-3xl font-black bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-500 bg-clip-text text-transparent">
+            🎯 Reversi
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+          <p className="text-purple-300 text-xs mt-1">本格AI評価で優勢がわかる！</p>
+        </header>
+
+        {/* Score Bar */}
+        <ScoreBar
+          blackCount={gameState.blackCount}
+          whiteCount={gameState.whiteCount}
+          blackPercent={blackPercent}
+          whitePercent={whitePercent}
+          currentPlayer={gameState.currentPlayer}
+          evaluationDetails={evaluationDetails}
+        />
+
+        {/* Game Board */}
+        <div className="flex-1 flex items-center justify-center py-4">
+          <Board
+            board={gameState.board}
+            validMoves={gameState.validMoves}
+            lastMove={gameState.lastMove}
+            flippedStones={gameState.flippedStones}
+            onPlaceStone={placeStone}
+            disabled={gameState.gameOver}
+          />
+        </div>
+
+        {/* Game Over Modal */}
+        {gameState.gameOver && (
+          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 animate-fade-in">
+            <div className="bg-gradient-to-br from-purple-800 to-indigo-900 p-6 rounded-2xl shadow-2xl text-center max-w-sm mx-4 border border-purple-500/30">
+              <div className="text-6xl mb-4">
+                {gameState.winner === 'black' ? '⚫' : gameState.winner === 'white' ? '⚪' : '🤝'}
+              </div>
+              <h2 className="text-2xl font-bold text-white mb-2">
+                {gameState.winner === 'draw'
+                  ? '引き分け！'
+                  : `${gameState.winner === 'black' ? '黒' : '白'}の勝ち！`}
+              </h2>
+              <p className="text-purple-300 mb-4">
+                ⚫ {gameState.blackCount} - {gameState.whiteCount} ⚪
+              </p>
+              <button
+                onClick={reset}
+                className="px-8 py-3 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-full font-bold text-lg
+                           hover:from-pink-400 hover:to-purple-400 transition-all shadow-lg
+                           active:scale-95"
+              >
+                もう一度！ 🎮
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Controls */}
+        <div className="w-full max-w-md px-4 pb-4 space-y-2">
+          <div className="flex gap-2">
+            {/* Undo Button */}
+            <button
+              onClick={undo}
+              disabled={!canUndo || gameState.gameOver}
+              className="flex-1 py-3 bg-gray-700 text-white rounded-xl font-bold
+                         hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed
+                         transition-all shadow-lg active:scale-[0.98] flex items-center justify-center gap-2"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+              </svg>
+              戻る
+            </button>
+
+            {/* New Game Button */}
+            <button
+              onClick={reset}
+              className="flex-1 py-3 bg-gradient-to-r from-pink-600 to-purple-600 text-white rounded-xl font-bold
+                         hover:from-pink-500 hover:to-purple-500 transition-all shadow-lg
+                         active:scale-[0.98] flex items-center justify-center gap-2"
             >
-              Learning
-            </a>{" "}
-            center.
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              新規ゲーム
+            </button>
+          </div>
+          
+          {/* Hint */}
+          <p className="text-center text-purple-400 text-xs">
+            🔊 タップで音が鳴る | 📍位置 ⬛角 🔄動き 🛡️安定性
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
